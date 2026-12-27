@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>萬界紀元｜文字冒險</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151e31;--panel2:#1c2940;--line:#34445e;--gold:#e8c879;--muted:#aab7ca;--good:#8dd6a5;--bad:#ed9292}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#0a1020,#101a2c 55%,#0b1020);color:#e8edf5;font:16px/1.65 system-ui,"Noto Sans TC",sans-serif}
+header{padding:22px 18px 16px;border-bottom:1px solid var(--line);background:#0c1424}
+h1{margin:0;color:var(--gold);font-size:clamp(25px,4vw,36px);letter-spacing:3px}header p{margin:5px 0 0;color:var(--muted)}
+main{max-width:1180px;margin:auto;padding:16px;display:grid;grid-template-columns: minmax(0,1.6fr) minmax(260px,.9fr);gap:14px}
+.panel{background:rgba(21,30,49,.96);border:1px solid var(--line);border-radius:12px;padding:15px;min-width:0}
+h2{font-size:18px;color:var(--gold);margin:0 0 10px;border-bottom:1px solid var(--line);padding-bottom:7px}
+h3{font-size:16px;margin:12px 0 6px;color:#d9e4f5}
+#story{min-height:290px;max-height:55vh;overflow:auto;white-space:pre-wrap;background:#0d1627;border:1px solid #2b3a52;border-radius:8px;padding:13px}
+.entry{padding:8px 0;border-bottom:1px solid #29374c}.entry:last-child{border:0}
+.muted{color:var(--muted)}.gold{color:var(--gold)}.good{color:var(--good)}.bad{color:var(--bad)}
+button{background:#263b59;color:#f4f7fb;border:1px solid #526887;border-radius:8px;padding:9px 12px;margin:4px 4px 4px 0;font:inherit;cursor:pointer}
+button:hover{background:#365477}button:disabled{opacity:.4;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:5px}.actions button{flex:1 1 130px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.stat{background:#0e1829;padding:8px;border-radius:7px}
+.bar{height:8px;background:#303b50;border-radius:9px;overflow:hidden;margin-top:4px}.fill{height:100%;background:#8bafdb}
+.tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}.tabs button{flex:1}
+#details{min-height:180px}.small{font-size:13px;color:var(--muted)}
+input,select{background:#0d1627;color:#fff;border:1px solid var(--line);border-radius:7px;padding:9px;font:inherit;max-width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+footer{max-width:1180px;margin:0 auto;padding:0 16px 25px;color:var(--muted);font-size:13px}
+@media(max-width:780px){main{grid-template-columns:1fr}#story{max-height:45vh}}
+</style>
+</head>
+<body>
+<header><h1>萬界紀元</h1><p>一個由選擇、因果與人物意志推動的文字奇幻世界</p></header>
+<main>
+<section class="panel">
+  <div class="tabs">
+    <button onclick="tab('冒險')">冒險</button><button onclick="tab('人物')">人物</button>
+    <button onclick="tab('背包')">背包</button><button onclick="tab('任務')">任務</button>
+    <button onclick="tab('世界')">世界</button>
+  </div>
+  <div id="story" aria-live="polite"></div>
+  <div id="details"></div>
+  <div id="choices" class="actions"></div>
+</section>
+<aside class="panel">
+  <h2>冒險者狀態</h2>
+  <div id="stats" class="stats"></div>
+  <h3>所在位置</h3><div id="location">初始之地</div>
+  <h3>同行人物</h3><div id="companions" class="small">尚無同行者</div>
+  <h3>世界動態</h3><div id="worldnews" class="small"></div>
+  <div class="row" style="margin-top:12px">
+    <button onclick="saveGame()">儲存進度</button><button onclick="loadGame()">讀取進度</button><button onclick="resetGame()">重新開始</button>
+  </div>
+  <p class="small">進度會保存在目前瀏覽器。請勿在公用裝置儲存私人資料。</p>
+</aside>
+</main>
+<footer>純文字介面・不需帳號・低資源運作。所有角色、地名、物品與介面均使用繁體中文。</footer>
+<script>
+const $=id=>document.getElementById(id);
+const places={
+"霧鐘村":{desc:"座落於北境丘陵的小村。石砌屋頂被薄霧覆蓋，村口的古鐘每逢夜色降臨便會自行鳴響。",links:["銀葉森林","王國大道","舊礦坑"]},
+"銀葉森林":{desc:"銀白樹葉在風中發出細碎聲響。林間有採藥人、野獸，也有不願被打擾的古老存在。",links:["霧鐘村","月井遺跡"]},
+"王國大道":{desc:"商隊與傭兵往來的道路。遠處可見王都高塔，路旁立著褪色的戰爭紀念碑。",links:["霧鐘村","白曜城","邊境營地"]},
+"舊礦坑":{desc:"多年前因地底異響而封閉。入口的木樁已經腐朽，深處偶爾傳出敲擊聲。",links:["霧鐘村"]},
+"月井遺跡":{desc:"被藤蔓覆蓋的圓形石殿，中央月井映照的並非天空，而是陌生的星辰。",links:["銀葉森林"]},
+"白曜城":{desc:"王國北方最大的城市。騎士、商人、學者與各地旅人聚集於此，城內有公會、學院、商會與王家使館。",links:["王國大道","王都"]},
+"邊境營地":{desc:"木柵圍起的軍事據點。士兵正在修補防線，斥候帶回了北方魔物活動增加的消息。",links:["王國大道"]},
+"王都":{desc:"高牆環繞的王國中心。王宮、大神殿與魔法塔在城市中央聳立，貴族間的暗流也在此匯聚。",links:["白曜城"]}
+};
+const npcs={
+"艾琳":{role:"村中藥師",mood:"謹慎",goal:"保護村民並尋回失蹤的學徒",trust:0,fear:0,mem:[],alive:true},
+"布蘭特":{role:"退役守衛",mood:"沉穩",goal:"查明舊礦坑的異響",trust:0,fear:0,mem:[],alive:true},
+"米洛":{role:"旅行商人",mood:"精明",goal:"賺取足夠旅費前往王都",trust:0,fear:0,mem:[],alive:true},
+"薇拉":{role:"森林巡守",mood:"警戒",goal:"阻止森林深處的污染擴散",trust:0,fear:0,mem:[],alive:true},
+"塞恩":{role:"白曜城冒險者公會接待員",mood:"公事公辦",goal:"維持公會秩序",trust:0,fear:0,mem:[],alive:true}
+};
+let G;
+function fresh(){return {name:"無名旅人",level:1,xp:0,hp:40,maxhp:40,mp:20,maxmp:20,atk:6,def:3,gold:25,day:1,place:"霧鐘村",tab:"冒險",inventory:{"粗布外衣":1,"旅人短劍":1,"治療藥水":2},skills:["迅捷斬"],quests:{},flags:{metE:false,metB:false,forest:false,mine:false,ruin:false,chapter:1},companions:[],news:["你在霧鐘村醒來。沒有人知道你從何而來。"],combat:null,known:["霧鐘村"],npcs:JSON.parse(JSON.stringify(npcs)),visited:{}}}
+function init(){G=fresh();render();log("第一章：霧鐘村\n\n你在陌生的房間醒來。窗外霧氣瀰漫，遠處傳來古鐘聲。床邊放著一把短劍、一件外衣，以及一封沒有署名的信。\n\n信上只有一句話：『當月亮映出第二道影子，請前往月井。』");homeChoices()}
+function log(t){let d=document.createElement("div");d.className="entry";d.textContent=t;$("story").appendChild(d);$("story").scrollTop=$("story").scrollHeight}
+function say(t){log(t)}
+function render(){
+$("stats").innerHTML=`<div class="stat">等級：${G.level}<div class="small">經驗：${G.xp}/${G.level*30}</div></div><div class="stat">金幣：${G.gold}</div>
+<div class="stat">生命：${G.hp}/${G.maxhp}<div class="bar"><div class="fill" style="width:${100*G.hp/G.maxhp}%"></div></div></div>
+<div class="stat">魔力：${G.mp}/${G.maxmp}<div class="bar"><div class="fill" style="width:${100*G.mp/G.maxmp}%"></div></div></div>
+<div class="stat">攻擊：${G.atk}</div><div class="stat">防禦：${G.def}</div><div class="stat">日期：第${G.day}日</div><div class="stat">探索：${G.known.length}處</div>`;
+$("location").textContent=G.place+"・第"+G.day+"日";
+$("companions").textContent=G.companions.length?G.companions.join("、"):"尚無同行者";
+$("worldnews").textContent=G.news.slice(-3).join("；");
+}
+function setChoices(items){$("choices").innerHTML="";items.forEach(([label,fn,disabled])=>{let b=document.createElement("button");b.textContent=label;b.disabled=!!disabled;b.onclick=fn;$("choices").appendChild(b)})}
+function tab(t){G.tab=t;let d=$("details");$("choices").innerHTML="";
+if(t==="冒險"){d.innerHTML="<h2>行動</h2><p>選擇行動，世界會隨時間推進。人物會根據自己的目的、情緒與對你的印象作出反應。</p>";homeChoices()}
+if(t==="人物"){d.innerHTML="<h2>人物紀錄</h2>"+Object.entries(G.npcs).map(([n,p])=>`<div class="entry"><b>${n}</b>・${p.role}<br>情緒：${p.mood}｜信任：${p.trust}｜畏懼：${p.fear}<br>目的：${p.goal}<br>記憶：${p.mem.slice(-3).join("；")||"尚未建立互動紀錄"}</div>`).join("");}
+if(t==="背包"){d.innerHTML="<h2>背包物品</h2>"+Object.entries(G.inventory).map(([n,c])=>`<div class="entry">${n} × ${c} <button onclick="useItem('${n}')">使用</button></div>`).join("")}
+if(t==="任務"){d.innerHTML="<h2>任務紀錄</h2>"+(Object.keys(G.quests).length?Object.entries(G.quests).map(([n,q])=>`<div class="entry"><b>${n}</b><br>${q.desc}<br>狀態：${q.done?"已完成":"進行中"}</div>`).join(""):"目前沒有已接取的任務。")}
+if(t==="世界"){d.innerHTML="<h2>已知地區</h2>"+G.known.map(n=>`<div class="entry"><b>${n}</b><br>${places[n].desc}</div>`).join("")}
+}
+function homeChoices(){let p=G.place;let opts=[["與附近人物交談",talkMenu],["查看周遭",look],["休息至翌日",rest],["前往其他地區",travelMenu]];
+if(p==="霧鐘村")opts.push(["前往村中藥師的屋子",()=>meet("艾琳")],["找退役守衛布蘭特",()=>meet("布蘭特")],["尋找旅行商人",()=>meet("米洛")]);
+if(p==="銀葉森林")opts.push(["尋找森林巡守薇拉",()=>meet("薇拉")],["深入森林",forestEvent]);
+if(p==="舊礦坑")opts.push(["探索舊礦坑",mineEvent]);
+if(p==="月井遺跡")opts.push(["調查月井",ruinEvent]);
+if(p==="白曜城")opts.push(["拜訪冒險者公會",()=>meet("塞恩")],["逛城市商店",shop]);
+if(G.combat)opts=[["繼續戰鬥",combatTurn]];
+setChoices(opts)}
+function look(){say(places[G.place].desc);if(!G.visited[G.place]){G.visited[G.place]=true;G.xp+=5;say("你仔細觀察環境，獲得五點經驗。");levelCheck()}homeChoices()}
+function advance(){G.day++;Object.values(G.npcs).forEach(p=>{if(!p.alive)return;if(Math.random()<.35){p.mood=["平靜","焦躁","專注","疲憊","警戒"][Math.floor(Math.random()*5)]}});if(G.day%3===0){G.news.push("北方的魔物活動更加頻繁，邊境傳來新的求援消息。")}render()}
+function rest(){advance();G.hp=G.maxhp;G.mp=G.maxmp;say("你休息了一晚，生命與魔力恢復。世界也在你休息時繼續變化。");render();homeChoices()}
+function travelMenu(){let links=places[G.place].links.filter(x=>G.known.includes(x)||x==="王國大道"&&G.place==="霧鐘村");setChoices(links.map(x=>[x,()=>travel(x)]).concat([["返回",homeChoices]]))}
+function travel(x){if(!G.known.includes(x))G.known.push(x);G.place=x;advance();say("你抵達"+x+"。\n"+places[x].desc);if(!G.visited[x]){G.visited[x]=true;G.xp+=8;say("首次抵達新地區，獲得八點經驗。");levelCheck()}render();homeChoices()}
+function remember(n,s){let p=G.npcs[n];p.mem.push(s);if(p.mem.length>12)p.mem.shift()}
+function meet(n){let p=G.npcs[n];if(!p)return;let opening=p.trust>2?"看見你時，對方明顯放鬆了些。":p.fear>2?"對方下意識與你保持距離。":"對方打量著你，似乎正在判斷你是否值得信任。";say(n+"（"+p.role+"）"+opening+"「"+npcLine(n)+"」");remember(n,"你在第"+G.day+"日與對方交談。");if(n==="艾琳")G.flags.metE=true;if(n==="布蘭特")G.flags.metB=true;setChoices([["詢問他的目的",()=>{say(n+"：「"+p.goal+"。」");remember(n,"你詢問了對方的目的。");homeChoices()}],["提出幫忙",()=>helpNpc(n)],["保持禮貌並告辭",homeChoices]])}
+function npcLine(n){let p=G.npcs[n];if(p.mood==="焦躁")return"現在不是閒聊的好時候。";if(p.trust>=3)return"我想我們可以互相信任。";if(p.fear>=3)return"你最好說清楚來意。";return ({艾琳:"最近有人在森林邊緣失蹤，我擔心我的學徒。",布蘭特:"礦坑裡的聲音不像普通的落石。",米洛:"道路不太平靜，貨物運送越來越危險。",薇拉:"森林正在生病，而村民還不知道原因。",塞恩:"公會只承認完成的委託，空口承諾沒有價值。"})[n]}
+function talkMenu(){let available=Object.keys(G.npcs).filter(n=>G.place==="霧鐘村"&&["艾琳","布蘭特","米洛"].includes(n)||G.place==="銀葉森林"&&n==="薇拉"||G.place==="白曜城"&&n==="塞恩");setChoices(available.map(n=>[n,()=>meet(n)]).concat([["返回",homeChoices]]))}
+function helpNpc(n){let p=G.npcs[n];if(n==="艾琳"&&!G.quests["失蹤的學徒"]){G.quests["失蹤的學徒"]={desc:"前往銀葉森林尋找艾琳失蹤的學徒。",done:false};p.trust++;say("艾琳把一條褪色的藍色絲帶交給你。『請幫我找到他。』任務已接取。")}
+else if(n==="布蘭特"&&!G.quests["礦坑異響"]){G.quests["礦坑異響"]={desc:"前往舊礦坑調查地底傳出的敲擊聲。",done:false};p.trust++;say("布蘭特交給你一盞舊提燈。任務已接取。")}
+else if(n==="薇拉"&&!G.quests["森林污染"]){G.quests["森林污染"]={desc:"調查月井遺跡的異常魔力。",done:false};p.trust++;say("薇拉告訴你月井遺跡的方位。任務已接取。")}
+else{p.trust++;say(n+"記下了你的善意。信任有所提升。")}
+remember(n,"你主動提出協助。");render();homeChoices()}
+function forestEvent(){if(!G.flags.forest){G.flags.forest=true;say("你在樹根旁發現一枚沾有藥草汁液的銅扣。附近有新鮮足跡，通往月井遺跡。");G.inventory["刻字銅扣"]=1;G.xp+=12;if(G.quests["失蹤的學徒"]){G.quests["失蹤的學徒"].done=true;G.npcs["艾琳"].trust+=2;say("你找到學徒留下的線索。艾琳得知後十分感激，任務完成。");G.gold+=30}}else{startCombat("森林魔狼",18,5,2)}render();homeChoices()}
+function mineEvent(){if(!G.flags.mine){G.flags.mine=true;say("你發現礦坑深處有一座被封住的石門。門上刻著與信件相同的月形符號。你帶回了古老礦石。");G.inventory["月紋礦石"]=1;G.xp+=18;if(G.quests["礦坑異響"]){G.quests["礦坑異響"].done=true;G.npcs["布蘭特"].trust+=2;G.gold+=35;say("布蘭特確認異響來自古老石門，任務完成。")}}else startCombat("洞穴史萊姆",22,4,3);render();homeChoices()}
+function ruinEvent(){if(!G.flags.ruin){G.flags.ruin=true;say("月井映出第二道月影。你將刻字銅扣與月紋礦石靠近井沿，石殿深處亮起微光。一段陌生記憶進入你的腦海：北境封印正在鬆動。");G.xp+=30;G.mp=Math.min(G.maxmp,G.mp+10);G.quests["第二道月影"]={desc:"查明北境封印鬆動的原因。",done:false};G.news.push("月井遺跡出現異常光芒，遠方的魔法塔也觀測到波動。");say("主線任務已更新：查明北境封印。")}else startCombat("封印殘影",30,7,3);render();homeChoices()}
+function shop(){let d=$("details");d.innerHTML="<h2>城市商店</h2><p>治療藥水：十二枚金幣，恢復二十點生命。</p><p>魔力藥水：十五枚金幣，恢復十五點魔力。</p>";setChoices([["購買治療藥水",()=>buy("治療藥水",12)],["購買魔力藥水",()=>buy("魔力藥水",15)],["離開商店",homeChoices]])}
+function buy(n,c){if(G.gold<c){say("金幣不足。");return shop()}G.gold-=c;G.inventory[n]=(G.inventory[n]||0)+1;say("你購買了"+n+"。");render();shop()}
+function useItem(n){if(!G.inventory[n])return;if(n==="治療藥水"){G.hp=Math.min(G.maxhp,G.hp+20)}else if(n==="魔力藥水"){G.mp=Math.min(G.maxmp,G.mp+15)}else{say("這件物品目前沒有可用效果。");return}G.inventory[n]--;if(!G.inventory[n])delete G.inventory[n];say("你使用了"+n+"。");render();tab("背包")}
+function startCombat(name,hp,atk,def){G.combat={name,hp,max:hp,atk,def};say("遭遇敵人："+name+"。戰鬥開始！");combatMenu()}
+function combatMenu(){setChoices([["普通攻擊",()=>combatTurn("攻擊")],["迅捷斬（消耗五點魔力）",()=>combatTurn("技能"),G.mp<5],["使用治療藥水",()=>{if(G.inventory["治療藥水"]){useItem("治療藥水");combatMenu()}else say("沒有治療藥水。")}],["嘗試撤退",()=>{G.combat=null;say("你成功拉開距離，暫時撤離戰場。");homeChoices()}]])}
+function combatTurn(action){let c=G.combat;if(!c)return;let damage;if(action==="技能"){G.mp-=5;damage=Math.max(2,G.atk*2-c.def);say("你施展迅捷斬，造成"+damage+"點傷害。")}else{damage=Math.max(1,G.atk-c.def);say("你發動攻擊，造成"+damage+"點傷害。")}c.hp-=damage;if(c.hp<=0){say("你擊敗了"+c.name+"，獲得經驗與金幣。");G.xp+=18;G.gold+=10;G.combat=null;levelCheck();render();homeChoices();return}let hit=Math.max(1,c.atk-G.def);G.hp-=hit;say(c.name+"反擊，造成"+hit+"點傷害。");if(G.hp<=0){G.hp=1;G.combat=null;say("你失去意識。醒來時已被送回最近的安全聚落，並失去五枚金幣。");G.gold=Math.max(0,G.gold-5);G.place="霧鐘村";advance();render();homeChoices();return}render();combatMenu()}
+function levelCheck(){while(G.xp>=G.level*30){G.xp-=G.level*30;G.level++;G.maxhp+=8;G.maxmp+=4;G.atk+=2;G.def+=1;G.hp=G.maxhp;G.mp=G.maxmp;say("等級提升！目前等級："+G.level+"。生命、魔力、攻擊與防禦均已提升。")}}
+function saveGame(){localStorage.setItem("wanjie_save",JSON.stringify(G));say("進度已儲存於這個瀏覽器。")}
+function loadGame(){let s=localStorage.getItem("wanjie_save");if(!s){say("找不到已儲存的進度。");return}G=JSON.parse(s);render();say("進度讀取完成。");tab(G.tab)}
+function resetGame(){if(confirm("確定重新開始？目前未儲存的進度將會消失。")){localStorage.removeItem("wanjie_save");$("story").innerHTML="";init()}}
+init();
+</script>
+</body></html>
