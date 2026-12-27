@@ -1,441 +1,624 @@
-
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>萬界紀元</title>
+<title>萬界紀元：王權爭霸</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#10131b;color:#e6e9f0;font:15px/1.7 system-ui,"Microsoft JhengHei",sans-serif}
-header{background:#1b2230;padding:16px;border-bottom:1px solid #39465c}
-h1{margin:0;color:#e7c77a;font-size:25px}
-header small{color:#9daabe}
-main{max-width:1050px;margin:auto;padding:14px;display:grid;grid-template-columns:1fr 290px;gap:14px}
-.panel{background:#1a202c;border:1px solid #354052;border-radius:9px;padding:13px;margin-bottom:12px}
-h2{font-size:17px;color:#e7c77a;margin:0 0 9px}
-h3{font-size:15px;margin:8px 0;color:#b9c9e2}
-button{background:#29374d;color:#edf2fa;border:1px solid #526783;border-radius:6px;padding:7px 11px;margin:3px;cursor:pointer}
-button:hover{background:#405574}
+body{margin:0;background:#10131c;color:#e8eaf0;font:15px/1.65 system-ui,"Microsoft JhengHei",sans-serif}
+header{background:#1b2231;padding:17px;border-bottom:2px solid #9b7940}
+h1{margin:0;color:#e9c77e}
+header p{margin:3px 0;color:#aeb9c9}
+main{max-width:1200px;margin:auto;padding:13px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:13px}
+.panel{background:#1a202c;border:1px solid #394458;border-radius:9px;padding:13px;margin-bottom:12px}
+h2{font-size:17px;color:#e9c77e;margin:0 0 9px}
+h3{font-size:15px;color:#d6dfed;margin:10px 0 5px}
+button,select,input{font:inherit}
+button{background:#293950;color:#f0f3f8;border:1px solid #526985;border-radius:6px;padding:7px 11px;margin:3px;cursor:pointer}
+button:hover{background:#405675}
 button:disabled{opacity:.4;cursor:not-allowed}
-input{background:#111722;color:white;border:1px solid #526783;padding:8px;border-radius:5px}
-#log{height:260px;overflow:auto;background:#111722;padding:10px;border-radius:6px;white-space:pre-wrap}
-.muted{color:#9ca9bb}.gold{color:#e7c77a}.good{color:#8bd6a4}.bad{color:#f08b8b}
-.stat{display:flex;justify-content:space-between;border-bottom:1px solid #303a49;padding:3px}
+select,input{background:#111722;color:white;border:1px solid #526985;border-radius:5px;padding:7px;margin:3px;max-width:100%}
+.stat{display:flex;justify-content:space-between;border-bottom:1px solid #303b4d;padding:4px 0}
+.muted{color:#9caabe}
+.gold{color:#e9c77e}
+.good{color:#8ed6a5}
+.bad{color:#ef9292}
+.blue{color:#8ec9ef}
 .actions{display:flex;flex-wrap:wrap;gap:4px}
-#map button{min-width:105px}
-footer{text-align:center;color:#778398;padding:15px}
-@media(max-width:720px){main{grid-template-columns:1fr}}
+.city{border:1px solid #43516a;border-radius:7px;padding:9px;margin:7px 0;background:#151c28}
+.city strong{color:#e9c77e}
+#log{height:230px;overflow:auto;white-space:pre-wrap;background:#101722;padding:10px;border-radius:6px}
+#map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.mapcity{padding:9px 4px;min-height:65px;text-align:center;border:1px solid #46556d;border-radius:6px;background:#151d2a}
+.mapcity button{width:100%;margin:0;padding:5px}
+.small{font-size:12px}
+hr{border:0;border-top:1px solid #354052}
+#setup{max-width:700px;margin:30px auto;padding:15px}
+footer{text-align:center;color:#7f8ba0;padding:15px}
+@media(max-width:760px){main{grid-template-columns:1fr}#map{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <header>
-<h1>萬界紀元</h1>
-<small>一個由你決定命運的文字冒險世界</small>
+<h1>萬界紀元：王權爭霸</h1>
+<p>一個由貴族、王國、戰爭與野心構成的世界。</p>
 </header>
-<main>
+
+<div id="setup" class="panel">
+<h2>建立你的家族</h2>
+<p>你出生於晨曦村的古老貴族家族。你的父親是領主，家族擁有土地、城堡、稅收權與私人軍隊。</p>
+<p>但王國正處於權力鬥爭之中。你的選擇將決定家族的未來。</p>
+<h3>選擇你的道路</h3>
+<button onclick="startGame('改革派')">成為改革派領主</button>
+<button onclick="startGame('野心反派')">成為野心反派</button>
+<p class="muted small">兩條道路都可以征服城市、建立勢力、發動戰爭。這不會限制你的選擇。</p>
+</div>
+
+<main id="game" style="display:none">
 <section>
 <div class="panel">
-<h2 id="placeName">新手村</h2>
-<div id="description">你在一座陌生的小村莊醒來。遠方的山脈被薄霧籠罩。</div>
-<p class="muted" id="worldTime"></p>
+<h2 id="locationTitle">晨曦村</h2>
+<div id="intro"></div>
 <div class="actions">
-<button onclick="explore()">探索當前地區</button>
-<button onclick="rest()">休息</button>
-<button onclick="talkMenu()">與人物交談</button>
-<button onclick="openMap()">世界地圖</button>
+<button onclick="showMap()">世界地圖</button>
+<button onclick="showCities()">城市管理</button>
+<button onclick="showArmy()">軍隊管理</button>
+<button onclick="showDiplomacy()">外交</button>
+<button onclick="showHouse()">家族與角色</button>
+<button onclick="nextTurn()">結束回合</button>
 </div>
 </div>
 
 <div class="panel">
-<h2>冒險紀錄</h2>
+<h2>王國地圖</h2>
+<div id="map"></div>
+<div id="mapDetails"></div>
+</div>
+
+<div class="panel">
+<h2>行動中心</h2>
+<div id="content">
+<p>你已經成為晨曦村的領主。先查看地圖，了解附近的城市。</p>
+</div>
+</div>
+
+<div class="panel">
+<h2>世界事件與戰報</h2>
 <div id="log"></div>
-</div>
-
-<div class="panel">
-<h2>行動</h2>
-<div class="actions" id="actions">
-<button onclick="openMap()">尋找道路</button>
-<button onclick="openQuests()">任務</button>
-<button onclick="openInventory()">背包</button>
-<button onclick="openSkills()">技能</button>
-<button onclick="openCrafting()">製作</button>
-<button onclick="openCompanions()">隊伍</button>
-<button onclick="openJournal()">冒險日誌</button>
-</div>
-<div id="content"></div>
 </div>
 </section>
 
 <aside>
 <div class="panel">
-<h2>角色狀態</h2>
-<div id="stats"></div>
+<h2>你的家族</h2>
+<div id="playerStats"></div>
 </div>
 <div class="panel">
-<h2>任務追蹤</h2>
-<div id="questTrack">目前沒有追蹤任務。</div>
+<h2>勢力情報</h2>
+<div id="factionStats"></div>
 </div>
 <div class="panel">
-<h2>世界資訊</h2>
-<div id="worldInfo"></div>
+<h2>王國局勢</h2>
+<div id="worldStats"></div>
 </div>
 <div class="panel">
-<h2>遊戲存檔</h2>
+<h2>存檔管理</h2>
 <div class="actions">
-<button onclick="saveGame()">儲存遊戲</button>
-<button onclick="loadGame()">讀取遊戲</button>
+<button onclick="saveGame()">儲存</button>
+<button onclick="loadGame()">讀取</button>
 <button onclick="exportSave()">匯出存檔</button>
 <button onclick="document.getElementById('importFile').click()">匯入存檔</button>
-<button onclick="resetGame()">重新開始</button>
-<input type="file" id="importFile" accept=".json" hidden onchange="importSave(event)">
+<button onclick="restartGame()">重新開始</button>
+<input id="importFile" type="file" accept=".json" hidden onchange="importSave(event)">
 </div>
 </div>
 </aside>
 </main>
-<footer>萬界紀元・你的選擇將改變世界</footer>
+<footer>萬界紀元：王權爭霸 · 世界不會等待任何人</footer>
 
 <script>
 "use strict";
 
-const areas={
-"新手村":{desc:"一座安靜的小村莊。村民、商人和冒險者在此生活。",level:1,exits:["晨光森林","青石城"],danger:0},
-"晨光森林":{desc:"樹木茂密，陽光穿過枝葉。森林深處似乎有奇怪的聲音。",level:2,exits:["新手村","月影湖","古代遺跡"],danger:2},
-"青石城":{desc:"繁華的城市，有市場、旅店、工匠鋪和冒險者公會。",level:2,exits:["新手村","王國大道","北境雪原"],danger:0},
-"月影湖":{desc:"湖水清澈，月光下會出現奇異的光點。",level:3,exits:["晨光森林","月井洞窟"],danger:2},
-"古代遺跡":{desc:"古老文明留下的建築，牆上刻著難以理解的文字。",level:4,exits:["晨光森林","失落地下城"],danger:3},
-"王國大道":{desc:"連接各地的主要道路，商隊和旅人經常經過。",level:2,exits:["青石城","風車平原","王都"],danger:1},
-"風車平原":{desc:"一望無際的草原，遠處有幾座古老風車。",level:3,exits:["王國大道","赤岩山脈"],danger:2},
-"北境雪原":{desc:"寒風猛烈，積雪覆蓋大地。",level:5,exits:["青石城","冰封要塞"],danger:4},
-"赤岩山脈":{desc:"紅色岩石形成的險峻山脈，礦物資源豐富。",level:5,exits:["風車平原","熔岩洞穴"],danger:4},
-"月井洞窟":{desc:"洞窟深處有一口古老的井，井水散發微弱藍光。",level:4,exits:["月影湖"],danger:3},
-"失落地下城":{desc:"被遺忘的地下城市，傳說藏有古代寶藏。",level:7,exits:["古代遺跡"],danger:5},
-"冰封要塞":{desc:"北境深處的廢棄要塞，似乎仍有人活動。",level:8,exits:["北境雪原"],danger:6},
-"熔岩洞穴":{desc:"地底充滿熱氣，岩漿照亮黑暗。",level:8,exits:["赤岩山脈"],danger:6},
-"王都":{desc:"王國的中心，王宮、學院和大型商業區都位於此處。",level:5,exits:["王國大道","天空之塔"],danger:1},
-"天空之塔":{desc:"高聳入雲的神秘高塔，沒有人知道它有多少層。",level:12,exits:["王都"],danger:8}
+const cityData = {
+"晨曦村":{x:0,y:0,neighbors:["銀河城","橡木鎮"],owner:"player",garrison:80,pop:12000,loyalty:85,income:20,desc:"你的出生地，也是家族的祖傳領地。"},
+"銀河城":{x:1,y:0,neighbors:["晨曦村","王都","河灣城"],owner:"crown",garrison:180,pop:45000,loyalty:70,income:65,desc:"商業繁盛的城鎮，控制重要道路。"},
+"橡木鎮":{x:0,y:1,neighbors:["晨曦村","白石城","風車鎮"],owner:"crown",garrison:100,pop:22000,loyalty:75,income:35,desc:"農業重鎮，擁有大片農田。"},
+"王都":{x:2,y:0,neighbors:["銀河城","白石城","河灣城","王家港"],owner:"crown",garrison:650,pop:180000,loyalty:80,income:180,desc:"王國首都，國王與王室居住於此。"},
+"河灣城":{x:2,y:1,neighbors:["銀河城","王都","黑鐵城","王家港"],owner:"hero",garrison:160,pop:52000,loyalty:80,income:75,desc:"河流交匯處的重要城市。"},
+"白石城":{x:1,y:1,neighbors:["橡木鎮","王都","風車鎮","黑鐵城"],owner:"crown",garrison:140,pop:36000,loyalty:72,income:50,desc:"石材、建築與工匠的中心。"},
+"風車鎮":{x:0,y:2,neighbors:["橡木鎮","白石城","赤岩城"],owner:"crown",garrison:90,pop:19000,loyalty:76,income:32,desc:"以糧食與風車聞名的城鎮。"},
+"黑鐵城":{x:2,y:2,neighbors:["河灣城","白石城","赤岩城","北境城"],owner:"rival",garrison:300,pop:70000,loyalty:75,income:95,desc:"盛產鐵礦的工業城市。"},
+"赤岩城":{x:1,y:3,neighbors:["風車鎮","黑鐵城","北境城","王家港"],owner:"crown",garrison:170,pop:43000,loyalty:68,income:60,desc:"山脈附近的要塞城市。"},
+"北境城":{x:2,y:3,neighbors:["黑鐵城","赤岩城","霜狼堡"],owner:"rival",garrison:260,pop:58000,loyalty:77,income:80,desc:"北境的軍事重鎮。"},
+"王家港":{x:3,y:1,neighbors:["王都","河灣城","赤岩城","海風城"],owner:"crown",garrison:210,pop:80000,loyalty:73,income:110,desc:"王國最大的港口，掌握海上貿易。"},
+"海風城":{x:4,y:1,neighbors:["王家港","霜狼堡"],owner:"crown",garrison:130,pop:39000,loyalty:70,income:70,desc:"位於海岸的貿易城市。"},
+"霜狼堡":{x:4,y:2,neighbors:["海風城","北境城"],owner:"rival",garrison:350,pop:65000,loyalty:82,income:90,desc:"北境公爵的軍事堡壘。"}
 };
 
-const npcs={
-"羅爾":{place:"新手村",role:"村民",relation:0,trust:0,memory:[],dialogue:["最近森林裡不太平靜。","如果你要去森林，記得小心。"]},
-"艾琳":{place:"新手村",role:"藥草師",relation:0,trust:0,memory:[],dialogue:["我正在收集藥草。","藥草可以製作恢復藥水。"]},
-"布蘭":{place:"青石城",role:"鐵匠",relation:0,trust:0,memory:[],dialogue:["武器和裝備都需要保養。","如果有材料，我可以幫你製作裝備。"]},
-"瑪雅":{place:"青石城",role:"公會接待員",relation:0,trust:0,memory:[],dialogue:["歡迎來到冒險者公會。","完成委託可以獲得金幣和經驗。"]},
-"守衛隊長":{place:"青石城",role:"守衛",relation:0,trust:0,memory:[],dialogue:["沒有通行許可，不要擅闖王宮。"]},
-"旅行商人":{place:"王國大道",role:"商人",relation:0,trust:0,memory:[],dialogue:["旅行途中總會遇到好東西。"]}
+const factionData = {
+player:{name:"晨曦家族",short:"你",color:"#d6b56b",gold:500,army:220,leader:"你",morale:80},
+rival:{name:"黑曜公國",short:"黑曜",color:"#d66c76",gold:900,army:650,leader:"黑曜公爵",morale:85},
+hero:{name:"自由聯軍",short:"主角",color:"#73b7df",gold:450,army:280,leader:"亞倫",morale:90},
+crown:{name:"王國王室",short:"王室",color:"#b6a5df",gold:1800,army:1000,leader:"國王",morale:75}
 };
 
-const state={
-name:"冒險者",level:1,xp:0,hp:100,maxHp:100,mp:30,maxMp:30,
-atk:10,def:5,gold:50,location:"新手村",day:1,hour:8,
-inventory:{"小型生命藥水":3,"麵包":2},skills:["普通攻擊"],
-quests:{},completed:[],flags:{},companions:[],kills:0,
-explores:0,weather:"晴朗",reputation:0,visited:["新手村"],
-equipment:{weapon:"普通木劍",armor:"普通衣服"},
-journal:[],craftCount:0
-};
+let S=null;
+let selectedCity="晨曦村";
+let gameStarted=false;
 
-const items={
-"小型生命藥水":{type:"use",desc:"恢復 35 點生命。",effect:()=>{let n=Math.min(35,state.maxHp-state.hp);state.hp+=n;return "恢復 "+n+" 點生命。";}},
-"大型生命藥水":{type:"use",desc:"恢復 80 點生命。",effect:()=>{let n=Math.min(80,state.maxHp-state.hp);state.hp+=n;return "恢復 "+n+" 點生命。";}},
-"魔力藥水":{type:"use",desc:"恢復 25 點魔力。",effect:()=>{let n=Math.min(25,state.maxMp-state.mp);state.mp+=n;return "恢復 "+n+" 點魔力。";}},
-"麵包":{type:"use",desc:"恢復 15 點生命。",effect:()=>{let n=Math.min(15,state.maxHp-state.hp);state.hp+=n;return "恢復 "+n+" 點生命。";}},
-"森林藥草":{type:"material",desc:"常見的藥草。"},
-"魔力水晶":{type:"material",desc:"蘊含魔力的水晶。"},
-"鐵礦石":{type:"material",desc:"可以用來製作裝備。"},
-"古代硬幣":{type:"quest",desc:"刻有古代文字的硬幣。"},
-"月井之水":{type:"quest",desc:"月井深處取得的神秘泉水。"},
-"狼皮":{type:"material",desc:"普通狼的毛皮。"},
-"史萊姆核心":{type:"material",desc:"史萊姆留下的核心。"},
-"精製鐵劍":{type:"weapon",desc:"攻擊力 +8。"},
-"旅行者護甲":{type:"armor",desc:"防禦力 +5。"}
+function freshState(){
+let cities={};
+for(let k in cityData)cities[k]=JSON.parse(JSON.stringify(cityData[k]));
+let factions=JSON.parse(JSON.stringify(factionData));
+return {
+version:3,turn:1,year:1,season:0,role:"改革派",cities,factions,
+playerTitle:"晨曦村伯爵",house:"晨曦家族",heir:"你",
+playerTraits:[],reputation:10,prestige:20,
+heroArmor:25,heroAlive:true,heroPlotUsed:false,
+alliances:[],warLog:[],events:[],selected:"晨曦村",
+gameOver:false
 };
+}
 
-const questsData={
-"森林採集":{desc:"收集 3 個森林藥草，交給艾琳。",goal:3,item:"森林藥草",reward:35,xp:30},
-"失蹤的學徒":{desc:"在晨光森林尋找失蹤的學徒。",goal:1,reward:60,xp:55},
-"月井之謎":{desc:"找到月井洞窟，取得月井之水。",goal:1,item:"月井之水",reward:100,xp:90},
-"清理森林":{desc:"擊敗 3 隻森林敵人，讓森林恢復安全。",goal:3,kills:3,reward:75,xp:70},
-"古代遺物":{desc:"在古代遺跡尋找古代硬幣。",goal:1,item:"古代硬幣",reward:120,xp:110}
-};
-
-let enemy=null;
-let combat=false;
-let currentMenu="";
+function startGame(role){
+S=freshState();S.role=role;
+if(role==="野心反派"){
+S.reputation=-10;S.prestige=35;
+S.playerTitle="晨曦村伯爵";
+S.factions.player.gold=700;
+S.factions.player.army=270;
+S.cities["晨曦村"].garrison=110;
+log("你選擇成為野心反派。你相信權力必須掌握在強者手中。");
+}else{
+log("你選擇成為改革派領主。你希望建立一個強大的新秩序。");
+}
+gameStarted=true;
+document.getElementById("setup").style.display="none";
+document.getElementById("game").style.display="grid";
+log("第 1 年：你在晨曦村正式繼承家族領地。");
+log("你的父親留下了土地、金幣與一支私人軍隊。");
+log("黑曜公國正在擴張，自由聯軍也開始行動。");
+log("國王目前仍然控制王都。");
+render();
+showMap();
+}
 
 function log(s){
+if(!S)return;
+S.events.push("第"+S.turn+"回合："+s);
+if(S.events.length>100)S.events.shift();
 let el=document.getElementById("log");
-el.textContent+="\n"+s;
-el.scrollTop=el.scrollHeight;
-state.journal.push(s);
-if(state.journal.length>100)state.journal.shift();
+if(el){el.textContent+="\n"+s;el.scrollTop=el.scrollHeight;}
 }
-function timePass(n=1){
-state.hour+=n;
-while(state.hour>=24){state.hour-=24;state.day++;}
-if(state.hour>=18||state.hour<6)state.weather=Math.random()<.3?"下雨":"晴朗";
-else state.weather=["晴朗","多雲","微風","下雨"][Math.floor(Math.random()*4)];
-}
-function render(){
-let a=areas[state.location];
-document.getElementById("placeName").textContent=state.location;
-document.getElementById("description").textContent=a.desc;
-document.getElementById("worldTime").textContent="第 "+state.day+" 天 · "+String(state.hour).padStart(2,"0")+":00 · "+state.weather;
-document.getElementById("stats").innerHTML=[
-["等級",state.level],["經驗",state.xp+"/"+(state.level*100)],
-["生命",state.hp+"/"+state.maxHp],["魔力",state.mp+"/"+state.maxMp],
-["攻擊力",state.atk],["防禦力",state.def],["金幣",state.gold],
-["擊敗敵人",state.kills],["聲望",state.reputation]
-].map(x=>'<div class="stat"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join("");
-document.getElementById("worldInfo").innerHTML=
-"已探索地區："+state.visited.length+"<br>已完成任務："+state.completed.length+
-"<br>隊伍人數："+(state.companions.length+1)+"<br>製作次數："+state.craftCount;
-let active=Object.keys(state.quests).filter(q=>state.quests[q].active);
-document.getElementById("questTrack").innerHTML=active.length?
-active.map(q=>q+"<br><span class='muted'>"+state.quests[q].progress+"/"+questsData[q].goal+"</span>").join("<hr>"):
-"目前沒有追蹤任務。";
-}
-function show(html){document.getElementById("content").innerHTML=html;}
-function addItem(name,n=1){state.inventory[name]=(state.inventory[name]||0)+n;log("獲得："+name+" × "+n);}
-function removeItem(name,n=1){if((state.inventory[name]||0)<n)return false;state.inventory[name]-=n;if(state.inventory[name]<=0)delete state.inventory[name];return true;}
-function gainXP(n){
-state.xp+=n;log("獲得 "+n+" 點經驗。");
-while(state.xp>=state.level*100){
-state.xp-=state.level*100;state.level++;state.maxHp+=15;state.maxMp+=5;state.atk+=3;state.def+=2;
-state.hp=state.maxHp;state.mp=state.maxMp;
-log("升級！目前等級："+state.level+"。生命、魔力、攻擊和防禦提升。");
-}
-}
-function explore(){
-if(combat)return;
-timePass(2);state.explores++;
-log("你在"+state.location+"仔細探索。");
-let r=Math.random();
-if(state.location==="晨光森林"&&state.explores>=2&&!state.flags.apprentice){
-state.flags.apprentice=true;
-log("你發現一名迷路的學徒！他向你道謝，並交給你一枚古代硬幣。");
-addItem("古代硬幣");updateQuest("失蹤的學徒",1);
-}else if(state.location==="月井洞窟"&&!state.flags.moonwater){
-state.flags.moonwater=true;addItem("月井之水");updateQuest("月井之謎",1);
-}else if(state.location==="古代遺跡"&&!state.flags.relic){
-state.flags.relic=true;addItem("古代硬幣");updateQuest("古代遺物",1);
-}else if(r<.35&&areas[state.location].danger>0){
-startCombat();
-}else if(r<.65){
-let item=state.location==="晨光森林"?"森林藥草":state.location==="赤岩山脈"?"鐵礦石":"魔力水晶";
-addItem(item);updateQuest("森林採集",item==="森林藥草"?1:0);
-}else{
-log("這次沒有發現特別的東西。你記下了附近的地形。");
-}
-render();
-}
-function travel(place){
-if(combat)return;
-if(!areas[state.location].exits.includes(place)){log("目前沒有通往該地區的道路。");return;}
-if(place==="王都"&&state.level<3){log("守衛表示：至少需要達到 3 級才能進入王都。");return;}
-state.location=place;timePass(2);
-if(!state.visited.includes(place))state.visited.push(place);
-log("你抵達了「"+place+"」。");
-show("");render();
-}
-function openMap(){
-show("<h3>世界地圖</h3><p class='muted'>只能前往與目前地區相連的道路。</p><div id='map' class='actions'></div>");
-let el=document.getElementById("map");
-areas[state.location].exits.forEach(p=>{
-let b=document.createElement("button");b.textContent=p;b.onclick=()=>travel(p);el.appendChild(b);
-});
-}
-function rest(){
-if(combat)return;
-if(state.location==="新手村"||state.location==="青石城"||state.location==="王都"){
-state.hp=state.maxHp;state.mp=state.maxMp;timePass(8);log("你在安全的地方休息，生命和魔力完全恢復。");
-}else{
-state.hp=Math.min(state.maxHp,state.hp+20);state.mp=Math.min(state.maxMp,state.mp+10);timePass(4);
-log("你找了一處安全的地方休息，恢復了一些生命和魔力。");
-}
-render();
-}
-function talkMenu(){
-let people=Object.keys(npcs).filter(n=>npcs[n].place===state.location);
-if(!people.length){show("附近沒有可以交談的人物。");return;}
-show("<h3>附近人物</h3>"+people.map(n=>'<button onclick="talk(\\''+n+'\\')">'+n+"（"+npcs[n].role+"）</button>").join(""));
-}
-function talk(n){
-let p=npcs[n];let remembered=p.memory.length?("你們之前談過："+p.memory.slice(-2).join("、")+"。"):"";
-let line=p.dialogue[Math.floor(Math.random()*p.dialogue.length)];
-p.memory.push("交談於第"+state.day+"天");
-p.relation++;p.trust++;
-log(n+"："+line);
-show("<h3>"+n+"</h3><p>"+remembered+line+"</p><p class='muted'>關係："+p.relation+" · 信任："+p.trust+"</p>"+
-'<button onclick="talk('+JSON.stringify(n)+')">繼續交談</button><button onclick="talkMenu()">返回</button>');
-render();
-}
-function openQuests(){
-let html="<h3>冒險者委託</h3>";
-Object.keys(questsData).forEach(q=>{
-let s=state.quests[q];
-html+="<div class='panel'><b>"+q+"</b><p>"+questsData[q].desc+"</p>";
-if(state.completed.includes(q))html+="<span class='good'>已完成</span>";
-else if(s&&s.active)html+="進度："+s.progress+"/"+questsData[q].goal+" <button onclick='claimQuest("+JSON.stringify(q)+")'>領取獎勵</button>";
-else html+="<button onclick='acceptQuest("+JSON.stringify(q)+")'>接受任務</button>";
-html+="</div>";
-});
-show(html);
-}
-function acceptQuest(q){
-if(state.completed.includes(q)){log("你已經完成過這個任務。");return;}
-state.quests[q]={active:true,progress:0};
-log("接受任務："+q);render();openQuests();
-}
-function updateQuest(q,n){
-let s=state.quests[q];if(!s||!s.active||!n)return;
-s.progress=Math.min(questsData[q].goal,s.progress+n);
-log("任務進度："+q+" "+s.progress+"/"+questsData[q].goal);
-}
-function claimQuest(q){
-let s=state.quests[q],d=questsData[q];
-if(!s||!s.active||s.progress<d.goal){log("任務尚未完成。");return;}
-if(d.item&&state.inventory[d.item]){
-if(!removeItem(d.item,1)){log("你沒有任務所需物品。");return;}
-}else if(d.item){log("你還沒有取得任務物品。");return;}
-s.active=false;state.completed.push(q);state.gold+=d.reward;state.reputation+=2;
-log("完成任務："+q+"！獲得 "+d.reward+" 金幣。");gainXP(d.xp);render();openQuests();
-}
-function openInventory(){
-let html="<h3>背包</h3>";
-let entries=Object.entries(state.inventory);
-if(!entries.length)html+="背包是空的。";
-entries.forEach(([n,c])=>{
-let d=items[n]||{desc:"物品"};
-html+="<div class='stat'><span>"+n+" × "+c+"<br><small class='muted'>"+d.desc+"</small></span>";
-if(d.type==="use")html+="<button onclick='useItem("+JSON.stringify(n)+")'>使用</button>";
-html+="</div>";
-});
-show(html);
-}
-function useItem(n){
-let d=items[n];if(!d||d.type!=="use")return;
-if(n==="小型生命藥水"&&state.hp===state.maxHp||n==="大型生命藥水"&&state.hp===state.maxHp||n==="麵包"&&state.hp===state.maxHp||n==="魔力藥水"&&state.mp===state.maxMp){log("目前不需要使用這件物品。");return;}
-if(!removeItem(n))return;
-log("使用 "+n+"："+d.effect());render();openInventory();
-}
-function openSkills(){
-show("<h3>技能</h3><p>普通攻擊：不消耗魔力。</p><p>強力斬擊：消耗 8 魔力，造成額外傷害。</p><p>治療術：消耗 10 魔力，恢復 30 生命。</p><p>技能會在戰鬥中使用。</p>");
-}
-function openCrafting(){
-show("<h3>製作工坊</h3><p>小型生命藥水：森林藥草 ×2 + 魔力水晶 ×1</p><button onclick='craft("+"\"小型生命藥水\""+")'>製作生命藥水</button>"+
-"<p>精製鐵劍：鐵礦石 ×3 + 魔力水晶 ×1</p><button onclick='craft(\"精製鐵劍\")'>製作精製鐵劍</button>"+
-"<p>旅行者護甲：鐵礦石 ×2 + 森林藥草 ×2</p><button onclick='craft(\"旅行者護甲\")'>製作旅行者護甲</button>");
-}
-function craft(n){
-let cost=n==="小型生命藥水"?{"森林藥草":2,"魔力水晶":1}:n==="精製鐵劍"?{"鐵礦石":3,"魔力水晶":1}:{"鐵礦石":2,"森林藥草":2};
-for(let x in cost)if((state.inventory[x]||0)<cost[x]){log("材料不足："+x);return;}
-for(let x in cost)removeItem(x,cost[x]);
-if(n==="精製鐵劍"){state.atk+=8;state.equipment.weapon=n;}
-if(n==="旅行者護甲"){state.def+=5;state.equipment.armor=n;}
-if(n==="小型生命藥水")addItem(n);
-state.craftCount++;log("製作成功："+n);render();openCrafting();
-}
-function openCompanions(){
-show("<h3>隊伍</h3>"+(state.companions.length?state.companions.join("<br>"):"目前沒有同行夥伴。")+
-"<p class='muted'>在旅途中幫助人物、完成事件，可能會遇到願意加入隊伍的夥伴。</p>");
-}
-function openJournal(){
-show("<h3>冒險日誌</h3><div style='max-height:250px;overflow:auto'>"+state.journal.slice().reverse().map(x=>"<p>"+escapeHTML(x)+"</p>").join("")+"</div>");
-}
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
-function startCombat(){
-let pool=state.location==="晨光森林"?["森林史萊姆","野狼"]:state.location==="古代遺跡"?["遺跡守衛","古代史萊姆"]:state.location==="北境雪原"?["雪狼","冰原魔物"]:["野狼","史萊姆"];
-let name=pool[Math.floor(Math.random()*pool.length)];
-let lv=areas[state.location].level;
-enemy={name,hp:25+lv*12,max:25+lv*12,atk:5+lv*2,def:2+lv};
-combat=true;log("遭遇敵人："+name+"！");combatMenu();
+function ownerName(id){return S.factions[id]?S.factions[id].name:"無主";}
+function cityCount(id){return Object.values(S.cities).filter(c=>c.owner===id).length;}
+function ownedCities(id){return Object.keys(S.cities).filter(k=>S.cities[k].owner===id);}
+function cityIncome(id){return ownedCities(id).reduce((n,k)=>n+S.cities[k].income,0);}
+function totalGarrison(id){return ownedCities(id).reduce((n,k)=>n+S.cities[k].garrison,0);}
+function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
+
+function render(){
+if(!S)return;
+let c=S.cities[selectedCity]||S.cities["晨曦村"];
+document.getElementById("locationTitle").textContent=selectedCity+" · "+ownerName(c.owner);
+document.getElementById("intro").textContent=c.desc;
+document.getElementById("playerStats").innerHTML=
+stat("家族",S.house)+stat("身份",S.playerTitle)+
+stat("道路",S.role)+stat("金幣",S.factions.player.gold)+
+stat("野戰軍",S.factions.player.army)+stat("城防軍",totalGarrison("player"))+
+stat("聲望",S.reputation)+stat("威望",S.prestige)+
+stat("控制城市",cityCount("player"));
+let fhtml="";
+["player","rival","hero","crown"].forEach(id=>{
+let f=S.factions[id];
+fhtml+="<div class='stat'><span>"+f.name+"</span><b>"+cityCount(id)+" 城</b></div>";
+fhtml+="<div class='small muted'>野戰軍 "+f.army+" · 城防軍 "+totalGarrison(id)+"</div>";
+});
+document.getElementById("factionStats").innerHTML=fhtml;
+document.getElementById("worldStats").innerHTML=
+stat("年份","第 "+S.year+" 年")+
+stat("回合",S.turn)+stat("季節",["春","夏","秋","冬"][S.season])+
+stat("主角狀態",S.heroAlive?"仍在活動":"已退出舞台")+
+stat("主角劇情護甲","25%")+
+stat("戰爭記錄",S.warLog.length+" 場");
+renderMap();
 }
-function combatMenu(){
-show("<h3>戰鬥： "+enemy.name+"</h3><p>敵人生命："+enemy.hp+"/"+enemy.max+"</p>"+
-"<button onclick='attack(false)'>普通攻擊</button>"+
-"<button onclick='attack(true)'>強力斬擊（8 MP）</button>"+
-"<button onclick='healSkill()'>治療術（10 MP）</button>"+
-"<button onclick='usePotionBattle()'>使用生命藥水</button>"+
-"<button onclick='flee()'>撤退</button>");
+
+function stat(a,b){return "<div class='stat'><span>"+a+"</span><b>"+b+"</b></div>";}
+
+function renderMap(){
+let el=document.getElementById("map");
+el.innerHTML="";
+let keys=Object.keys(S.cities);
+keys.forEach(name=>{
+let c=S.cities[name],f=S.factions[c.owner];
+let d=document.createElement("div");d.className="mapcity";
+d.style.borderColor=f.color;
+let b=document.createElement("button");
+b.style.borderColor=f.color;
+b.innerHTML="<strong>"+name+"</strong><br><span class='small'>"+f.short+" · "+c.garrison+" 守軍</span>";
+b.onclick=()=>selectCity(name);
+d.appendChild(b);el.appendChild(d);
+});
 }
-function attack(power){
-if(!combat)return;
-if(power&&state.mp<8){log("魔力不足！");return;}
-if(power)state.mp-=8;
-let damage=Math.max(1,state.atk+(power?12:0)-enemy.def+Math.floor(Math.random()*6));
-enemy.hp-=damage;log("你對"+enemy.name+"造成 "+damage+" 點傷害。");
-if(enemy.hp<=0){winCombat();return;}
-enemyTurn();combatMenu();render();
-}
-function enemyTurn(){
-let damage=Math.max(1,enemy.atk-state.def+Math.floor(Math.random()*4));
-state.hp-=damage;log(enemy.name+"對你造成 "+damage+" 點傷害。");
-if(state.hp<=0){
-state.hp=1;state.gold=Math.max(0,state.gold-10);combat=false;
-log("你失去意識，被路過的人救起。失去 10 金幣，並被送回新手村。");
-state.location="新手村";show("");render();
-}
-}
-function healSkill(){
-if(state.mp<10){log("魔力不足！");return;}
-if(state.hp===state.maxHp){log("生命值已滿，不需要治療。");return;}
-state.mp-=10;let n=Math.min(30,state.maxHp-state.hp);state.hp+=n;
-log("治療術恢復 "+n+" 點生命。");enemyTurn();if(combat)combatMenu();render();
-}
-function usePotionBattle(){
-if(state.hp===state.maxHp){log("生命值已滿，不需要使用藥水。");return;}
-if(!removeItem("小型生命藥水")){log("沒有小型生命藥水。");return;}
-state.hp=Math.min(state.maxHp,state.hp+35);log("使用藥水，恢復 35 點生命。");
-enemyTurn();if(combat)combatMenu();render();
-}
-function flee(){
-if(!combat)return;
-if(Math.random()<.7){combat=false;log("你成功撤退了。");show("");}
-else{log("撤退失敗！");enemyTurn();if(combat)combatMenu();}
+
+function selectCity(name){
+selectedCity=name;S.selected=name;
+let c=S.cities[name];
+let adjacent=c.neighbors.map(n=>"<button onclick='selectCity("+JSON.stringify(n)+")'>"+n+"</button>").join("");
+document.getElementById("mapDetails").innerHTML=
+"<hr><h3>"+name+"</h3><p>"+c.desc+"</p>"+
+stat("控制者",ownerName(c.owner))+stat("城防軍",c.garrison)+
+stat("人口",c.pop.toLocaleString())+stat("忠誠度",c.loyalty)+
+stat("每回合收入",c.income)+
+"<p>相鄰城市："+adjacent+"</p>";
 render();
 }
-function winCombat(){
-combat=false;state.kills++;let xp=20+areas[state.location].level*8;
-let gold=8+areas[state.location].level*3;
-state.gold+=gold;gainXP(xp);
-log("擊敗 "+enemy.name+"！獲得 "+gold+" 金幣。");
-if(Math.random()<.5)addItem(enemy.name.includes("狼")?"狼皮":"史萊姆核心");
-updateQuest("清理森林",1);show("");render();
+
+function showMap(){
+document.getElementById("content").innerHTML=
+"<h3>大陸地圖</h3><p>城市之間有道路連接。你只能對相鄰城市採取軍事行動。</p>"+
+"<p class='muted'>選擇城市可查看守軍、人口、忠誠度及相鄰地區。</p>";
+selectCity(selectedCity);
 }
+
+function showCities(){
+let html="<h3>領地管理</h3>";
+let list=ownedCities("player");
+if(!list.length)html+="你已失去全部領地。";
+list.forEach(n=>{
+let c=S.cities[n];
+html+="<div class='city'><strong>"+n+"</strong>"+
+"<p>人口："+c.pop.toLocaleString()+" · 忠誠度："+c.loyalty+
+" · 城防軍："+c.garrison+"</p>"+
+"<p>收入："+c.income+" 金幣／回合</p>"+
+"<button onclick='manageCity("+JSON.stringify(n)+")'>管理城市</button></div>";
+});
+document.getElementById("content").innerHTML=html;
+}
+
+function manageCity(n){
+let c=S.cities[n];
+if(c.owner!=="player")return;
+document.getElementById("content").innerHTML=
+"<h3>"+n+" · 城市管理</h3>"+
+stat("人口",c.pop.toLocaleString())+stat("忠誠度",c.loyalty)+
+stat("城防軍",c.garrison)+stat("收入",c.income)+
+"<button onclick='developCity("+JSON.stringify(n)+")'>投資發展（100 金幣）</button>"+
+"<button onclick='raiseLoyalty("+JSON.stringify(n)+")'>改善民心（60 金幣）</button>"+
+"<button onclick='taxCity("+JSON.stringify(n)+")'>增加稅收</button>"+
+"<button onclick='showCities()'>返回";
+}
+
+function developCity(n){
+let c=S.cities[n];
+if(S.factions.player.gold<100){log("金幣不足。");return;}
+S.factions.player.gold-=100;c.income+=20;c.pop+=3000;
+log("你投資發展"+n+"，城市經濟提升。");render();manageCity(n);
+}
+function raiseLoyalty(n){
+let c=S.cities[n];
+if(S.factions.player.gold<60){log("金幣不足。");return;}
+S.factions.player.gold-=60;c.loyalty=clamp(c.loyalty+15,0,100);
+log(n+"的民眾對家族更加忠誠。");render();manageCity(n);
+}
+function taxCity(n){
+let c=S.cities[n];
+c.loyalty=clamp(c.loyalty-12,0,100);
+S.factions.player.gold+=Math.round(c.pop/1000)*2;
+log("你在"+n+"徵收額外稅款。收入增加，但民心下降。");
+render();manageCity(n);
+}
+
+function showArmy(){
+let html="<h3>軍隊管理</h3>";
+html+=stat("野戰軍",S.factions.player.army);
+html+=stat("所有城市守軍",totalGarrison("player"));
+html+="<p>徵募士兵：每名士兵 10 金幣。新兵會加入所選城市的守軍。</p>";
+html+="<select id='recruitCity'>";
+ownedCities("player").forEach(n=>html+="<option>"+n+"</option>");
+html+="</select><input id='recruitNum' type='number' min='1' max='500' value='20'>";
+html+="<button onclick='recruit()'>徵募士兵</button>";
+html+="<hr><h3>調動軍隊</h3><p>將城市守軍調入你的野戰軍，或將野戰軍派往城市駐守。</p>";
+html+="<select id='moveCity'>";
+ownedCities("player").forEach(n=>html+="<option>"+n+"</option>");
+html+="</select><input id='moveNum' type='number' min='1' value='20'>";
+html+="<button onclick='garrisonToArmy()'>守軍加入野戰軍</button>";
+html+="<button onclick='armyToGarrison()'>野戰軍駐守城市</button>";
+html+="<hr><h3>軍事行動</h3><p>攻擊與你領地相鄰的其他勢力城市。</p>";
+html+="<select id='attackCity'>";
+Object.keys(S.cities).filter(n=>S.cities[n].owner!=="player"&&ownedCities("player").some(o=>S.cities[o].neighbors.includes(n))).forEach(n=>html+="<option>"+n+"</option>");
+html+="</select><input id='attackNum' type='number' min='1' value='100'>";
+html+="<button onclick='attackCity()'>進攻城市</button>";
+document.getElementById("content").innerHTML=html;
+}
+
+function recruit(){
+let n=document.getElementById("recruitCity").value;
+let count=clamp(Number(document.getElementById("recruitNum").value)||0,1,500);
+let cost=count*10;
+if(S.factions.player.gold<cost){log("金幣不足，無法徵募這麼多士兵。");return;}
+S.factions.player.gold-=cost;S.cities[n].garrison+=count;
+log("你在"+n+"徵募了 "+count+" 名士兵。");render();showArmy();
+}
+function garrisonToArmy(){
+let n=document.getElementById("moveCity").value;
+let count=clamp(Number(document.getElementById("moveNum").value)||0,1,500);
+if(S.cities[n].garrison<count){log("該城市沒有足夠守軍。");return;}
+S.cities[n].garrison-=count;S.factions.player.army+=count;
+log(count+" 名士兵從"+n+"加入野戰軍。");render();showArmy();
+}
+function armyToGarrison(){
+let n=document.getElementById("moveCity").value;
+let count=clamp(Number(document.getElementById("moveNum").value)||0,1,500);
+if(S.factions.player.army<count){log("野戰軍人數不足。");return;}
+S.factions.player.army-=count;S.cities[n].garrison+=count;
+log(count+" 名士兵被派往"+n+"駐守。");render();showArmy();
+}
+
+function attackCity(){
+let n=document.getElementById("attackCity").value;
+let count=clamp(Number(document.getElementById("attackNum").value)||0,1,99999);
+let target=S.cities[n];
+if(!target||target.owner==="player"){log("無效目標。");return;}
+if(!ownedCities("player").some(o=>S.cities[o].neighbors.includes(n))){log("該城市不與你的領地相鄰。");return;}
+if(S.factions.player.army<count){log("你的野戰軍不足。");return;}
+S.factions.player.army-=count;
+battle("player",n,count);
+render();showArmy();
+}
+
+function battle(attacker,cityName,troops){
+let c=S.cities[cityName],defender=c.owner;
+let attackPower=troops*(0.75+Math.random()*0.5);
+let defendPower=c.garrison*(0.75+Math.random()*0.5);
+let winner=attackPower>defendPower?"attacker":"defender";
+let casualtiesA=Math.min(troops,Math.round(troops*(winner==="attacker"?.18:.38)));
+let casualtiesD=Math.min(c.garrison,Math.round(c.garrison*(winner==="defender"?.16:.4)));
+let a=S.factions[attacker],d=S.factions[defender];
+if(winner==="attacker"){
+c.garrison=Math.max(20,c.garrison-casualtiesD);
+a.army+=Math.max(0,troops-casualtiesA);
+let oldOwner=c.owner;c.owner=attacker;
+c.loyalty=clamp(c.loyalty-15,20,100);
+log(a.name+"攻下"+cityName+"！原控制者："+d.name+"。");
+log("城內部分守軍投降，城市現在由"+a.name+"控制。");
+S.reputation-=attacker==="player"&&S.role==="野心反派"?0:2;
+}else{
+a.army+=Math.max(0,troops-casualtiesA);
+c.garrison=Math.max(15,c.garrison-casualtiesD);
+log(a.name+"進攻"+cityName+"失敗，守軍成功防守。");
+}
+S.warLog.push({city:cityName,winner});
+if(attacker==="hero"&&winner==="defender"&&S.heroAlive){
+if(!S.heroPlotUsed&&Math.random()<.25){
+S.heroPlotUsed=true;
+log("主角亞倫觸發了劇情護甲！他在戰局不利時成功脫身。");
+}else if(Math.random()<.25){
+S.heroAlive=false;log("自由聯軍領袖亞倫退出了這場爭霸。");
+}
+}
+if(attacker==="player"&&winner==="attacker")S.prestige+=10;
+}
+
+function showDiplomacy(){
+let html="<h3>外交與政治</h3>";
+html+="<p>貴族可以透過外交建立聯盟、要求臣服或施加壓力。</p>";
+["rival","hero","crown"].forEach(id=>{
+html+="<div class='city'><strong>"+S.factions[id].name+"</strong><br>";
+html+="控制城市："+cityCount(id)+" · 軍隊："+S.factions[id].army+"<br>";
+html+="<button onclick='diplomacy("+JSON.stringify(id)+",\"alliance\")'>提出聯盟</button>";
+html+="<button onclick='diplomacy("+JSON.stringify(id)+",\"threat\")'>施加外交壓力</button>";
+html+="<button onclick='diplomacy("+JSON.stringify(id)+",\"tribute\")'>要求貢金</button></div>";
+});
+document.getElementById("content").innerHTML=html;
+}
+
+function diplomacy(id,action){
+let f=S.factions[id];
+if(action==="alliance"){
+if(S.alliances.includes(id)){log("你們已經結盟。");return;}
+let chance=clamp(40+S.reputation/2+S.prestige/4+(id==="hero"?15:0),5,90);
+if(Math.random()*100<chance){
+S.alliances.push(id);log(f.name+"接受了你的聯盟提議。");
+}else log(f.name+"拒絕了你的聯盟提議。");
+}else if(action==="threat"){
+let chance=clamp(35+S.prestige/2,5,85);
+if(Math.random()*100<chance){f.gold=Math.max(0,f.gold-80);S.factions.player.gold+=80;log(f.name+"在壓力下支付了 80 金幣。");}
+else{log(f.name+"拒絕你的威脅，雙方關係惡化。");S.reputation-=3;}
+}else if(action==="tribute"){
+if(f.gold>=100&&Math.random()<.45){f.gold-=100;S.factions.player.gold+=100;log(f.name+"同意支付 100 金幣。");}
+else log(f.name+"拒絕支付貢金。");
+}
+render();showDiplomacy();
+}
+
+function showHouse(){
+document.getElementById("content").innerHTML=
+"<h3>晨曦家族</h3>"+
+stat("家族名稱",S.house)+stat("家族領袖","你")+
+stat("貴族身份",S.playerTitle)+stat("政治道路",S.role)+
+stat("家族聲望",S.reputation)+stat("家族威望",S.prestige)+
+"<p>你的家族世代統治晨曦村。你擁有領地、私人軍隊、徵稅權及參與王國政治的資格。</p>"+
+"<p>你可以改變家族的道路。你的選擇會影響民心、外交與事件。</p>"+
+"<button onclick='changeRole(\"改革派\")'>採取改革政策</button>"+
+"<button onclick='changeRole(\"野心反派\")'>採取強權政策</button>";
+}
+function changeRole(r){
+S.role=r;
+if(r==="改革派"){S.reputation+=5;log("你宣布推行改革，改善家族治理。");}
+else{S.reputation-=5;S.prestige+=5;log("你宣布以強權與擴張作為家族的核心政策。");}
+render();showHouse();
+}
+
+function aiChooseTarget(id){
+let owned=ownedCities(id);
+let candidates=[];
+owned.forEach(n=>{
+S.cities[n].neighbors.forEach(x=>{
+if(S.cities[x].owner!==id&&!S.alliances.includes(S.cities[x].owner)){
+if(!candidates.includes(x))candidates.push(x);
+}
+});
+});
+if(!candidates.length)return null;
+candidates.sort((a,b)=>{
+let ca=S.cities[a],cb=S.cities[b];
+return (ca.garrison+ca.income*.5)-(cb.garrison+cb.income*.5);
+});
+return candidates[0];
+}
+
+function aiTurn(id){
+let f=S.factions[id];
+let income=cityIncome(id);
+f.gold+=income;
+let owned=ownedCities(id);
+if(!owned.length||f.army<1)return;
+let recruitCount=Math.min(80,Math.floor(f.gold/10));
+if(recruitCount>0){
+f.gold-=recruitCount*10;
+f.army+=recruitCount;
+}
+let target=aiChooseTarget(id);
+if(!target)return;
+let city=S.cities[target];
+let troops=Math.floor(f.army*.55);
+if(troops>city.garrison*1.25&&troops>=60){
+f.army-=troops;
+log(f.name+"向"+target+"發動軍事行動。");
+battle(id,target,troops);
+}
+}
+
+function heroTurn(){
+if(!S.heroAlive)return;
+let f=S.factions.hero;
+f.gold+=cityIncome("hero");
+let owned=ownedCities("hero");
+if(!owned.length){S.heroAlive=false;log("自由聯軍失去所有城市。");return;}
+let recruits=Math.min(45,Math.floor(f.gold/10));
+f.gold-=recruits*10;f.army+=recruits;
+let target=aiChooseTarget("hero");
+if(!target)return;
+let c=S.cities[target];
+let troops=Math.floor(f.army*.5);
+if(troops>c.garrison*1.15&&troops>=50){
+f.army-=troops;
+log("主角亞倫率領自由聯軍，向"+target+"進軍。");
+battle("hero",target,troops);
+}
+}
+
+function randomWorldEvent(){
+let r=Math.random();
+if(r<.2){
+let owned=ownedCities("player");
+if(owned.length){
+let n=owned[Math.floor(Math.random()*owned.length)];
+S.cities[n].loyalty=clamp(S.cities[n].loyalty+5,0,100);
+log(n+"舉行節慶，民眾對家族的支持增加。");
+}
+}else if(r<.4){
+let owned=ownedCities("player");
+if(owned.length){
+let n=owned[Math.floor(Math.random()*owned.length)];
+S.cities[n].loyalty=clamp(S.cities[n].loyalty-8,0,100);
+log(n+"發生糧食短缺，民眾開始不滿。");
+}
+}else if(r<.6){
+S.factions.player.gold+=50;
+log("商隊向你的家族繳納額外通行稅，獲得 50 金幣。");
+}else if(r<.8){
+S.factions.rival.prestige=(S.factions.rival.prestige||0)+1;
+log("黑曜公爵在貴族會議上擴大了自己的影響力。");
+}else{
+log("本回合沒有發生重大事件。");
+}
+}
+
+function nextTurn(){
+if(S.gameOver)return;
+S.turn++;
+if(S.turn%4===1&&S.turn>1){S.year++;S.season=(S.season+1)%4;}
+let income=cityIncome("player");
+S.factions.player.gold+=income;
+log("你的領地帶來 "+income+" 金幣收入。");
+ownedCities("player").forEach(n=>{
+let c=S.cities[n];
+if(c.loyalty<25&&Math.random()<.2){
+c.owner="crown";c.garrison=Math.max(40,Math.round(c.garrison*.6));
+log(n+"發生叛亂，重新接受王室控制！");
+}
+});
+randomWorldEvent();
+aiTurn("rival");
+heroTurn();
+aiTurn("crown");
+checkGame();
+render();
+showMap();
+}
+
+function checkGame(){
+if(cityCount("player")===0){
+S.gameOver=true;
+log("你的家族失去了所有領地。這一局已經結束。");
+document.getElementById("content").innerHTML="<h3 class='bad'>家族覆滅</h3><p>你的家族已失去所有領土。你可以重新開始新的歷史。</p><button onclick='restartGame()'>重新開始</button>";
+}
+if(cityCount("player")===Object.keys(S.cities).length){
+S.gameOver=true;
+log("你統一了整個大陸！所有城市都在你的旗幟之下。");
+document.getElementById("content").innerHTML="<h3 class='good'>大陸統一</h3><p>你已經成為整個大陸的最高統治者。</p>";
+}
+}
+
 function saveGame(){
-try{localStorage.setItem("wanjie_save_v2",JSON.stringify(state));log("遊戲已儲存在此瀏覽器。");}
+try{localStorage.setItem("wanjie_conquest_v3",JSON.stringify(S));log("遊戲已儲存。");}
 catch(e){log("儲存失敗，請使用匯出存檔。");}
 }
 function loadGame(){
 try{
-let data=JSON.parse(localStorage.getItem("wanjie_save_v2"));
-if(!data){log("找不到存檔。");return;}
-Object.assign(state,data);combat=false;show("");log("讀取存檔成功。");render();
-}catch(e){log("存檔讀取失敗。");}
+let raw=localStorage.getItem("wanjie_conquest_v3");
+if(!raw){log("沒有找到存檔。");return;}
+let data=JSON.parse(raw);
+if(data.version!==3||!data.cities||!data.factions)throw Error("版本不符");
+S=data;gameStarted=true;
+document.getElementById("setup").style.display="none";
+document.getElementById("game").style.display="grid";
+selectedCity=S.selected||"晨曦村";
+log("成功讀取存檔。");render();showMap();
+}catch(e){log("讀取失敗：存檔可能損壞或版本不相容。");}
 }
 function exportSave(){
-let blob=new Blob([JSON.stringify(state)],{type:"application/json"});
-let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="萬界紀元存檔.json";a.click();URL.revokeObjectURL(a.href);
+let blob=new Blob([JSON.stringify(S)],{type:"application/json"});
+let a=document.createElement("a");a.href=URL.createObjectURL(blob);
+a.download="萬界紀元_王權爭霸存檔.json";a.click();
+URL.revokeObjectURL(a.href);
 }
 function importSave(e){
 let file=e.target.files[0];if(!file)return;
 let reader=new FileReader();
 reader.onload=()=>{
-try{let data=JSON.parse(reader.result);if(!data.location||!areas[data.location])throw Error();
-Object.assign(state,data);combat=false;show("");log("存檔匯入成功。");render();
-}catch(err){log("存檔格式錯誤或內容不完整。");}
-};reader.readAsText(file);e.target.value="";
+try{
+let data=JSON.parse(reader.result);
+if(data.version!==3||!data.cities||!data.factions)throw Error();
+S=data;gameStarted=true;
+document.getElementById("setup").style.display="none";
+document.getElementById("game").style.display="grid";
+selectedCity=S.selected||"晨曦村";
+log("存檔匯入成功。");render();showMap();
+}catch(err){alert("存檔無效或版本不相容。");}
+};
+reader.readAsText(file);e.target.value="";
 }
-function resetGame(){
-if(!confirm("確定重新開始？建議先匯出目前存檔。"))return;
-localStorage.removeItem("wanjie_save_v2");location.reload();
+function restartGame(){
+if(confirm("確定重新開始？目前進度可能會遺失。")){
+localStorage.removeItem("wanjie_conquest_v3");location.reload();
 }
-
-render();
-log("歡迎來到《萬界紀元》。");
-log("你在新手村醒來。可以探索、交談、接受任務，或尋找通往其他地區的道路。");
+}
 </script>
 </body>
 </html>
